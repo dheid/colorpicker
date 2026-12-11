@@ -26,7 +26,7 @@ Include the following dependency to your project:
 <dependency>
   <groupId>org.drjekyll</groupId>
   <artifactId>colorpicker</artifactId>
-  <version>2.0.1</version>
+  <version>2.1.0</version>
 </dependency>
 ```
 
@@ -79,20 +79,20 @@ This will install the version to your local repository. You can now include it:
 <dependency>
     <groupId>org.drjekyll</groupId>
     <artifactId>colorpicker</artifactId>
-    <version>2.0.2-SNAPSHOT</version>
+    <version>2.1.1-SNAPSHOT</version>
  </dependency>
 ```
 
 or Gradle with Groovy DSL:
 
 ```groovy
-implementation 'org.drjekyll:colorpicker:2.0.2-SNAPSHOT'
+implementation 'org.drjekyll:colorpicker:2.1.1-SNAPSHOT'
 ```
 
 or Gradle with Kotlin DSL:
 
 ```kotlin
-implementation("org.drjekyll:colorpicker:2.0.2-SNAPSHOT")
+implementation("org.drjekyll:colorpicker:2.1.1-SNAPSHOT")
 ```
 
 
@@ -112,6 +112,12 @@ license. More details can be found here:
 https://opensource.org/licenses/BSD-3-Clause
 
 ## :loudspeaker: Release Notes
+
+### 2.1.0
+
+* [Optional horizontal layout for controls](https://github.com/dheid/colorpicker/pull/217)
+* [Fix color slider not updating on setColor()](https://github.com/dheid/colorpicker/pull/218)
+* Updated dependencies and plugins
 
 ### 2.0.1
 
