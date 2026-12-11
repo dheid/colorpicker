@@ -69,13 +69,21 @@ public class ColorPickerDialog extends JDialog {
     }
 
     public ColorPickerDialog(Frame owner, Color color, boolean includeOpacity, Locale locale) {
-        super(owner);
-        initialize(owner, color, includeOpacity, locale);
+        this(owner, color, includeOpacity, locale, false);
     }
 
     public ColorPickerDialog(Dialog owner, Color color, boolean includeOpacity, Locale locale) {
+        this(owner, color, includeOpacity, locale, false);
+    }
+
+    public ColorPickerDialog(Frame owner, Color color, boolean includeOpacity, Locale locale, boolean horizontalLayout) {
         super(owner);
-        initialize(owner, color, includeOpacity, locale);
+        initialize(owner, color, includeOpacity, locale, horizontalLayout);
+    }
+
+    public ColorPickerDialog(Dialog owner, Color color, boolean includeOpacity, Locale locale, boolean horizontalLayout) {
+        super(owner);
+        initialize(owner, color, includeOpacity, locale, horizontalLayout);
     }
 
     /**
@@ -91,6 +99,21 @@ public class ColorPickerDialog extends JDialog {
      * @return the {@code Color} the user chooses, or {@code null} if the user cancels the dialog.
      */
     public static Color showDialog(Window owner, String title, Color originalColor, boolean includeOpacity, Locale locale) {
+        return showDialog(owner, title, originalColor, includeOpacity, locale, false);
+    }
+
+    /**
+     * This creates a modal dialog prompting the user to select a color.
+     *
+     * @param owner            the dialog this new dialog belongs to.  This must be a Frame or a Dialog.
+     * @param title            the title for the dialog.
+     * @param originalColor    the color the {@code ColorPicker} initially points to.
+     * @param includeOpacity   whether to add a control for the opacity of the color.
+     * @param locale           the current active local of the app
+     * @param horizontalLayout whether the controls are laid out horizontally below the color wheel
+     * @return the {@code Color} the user chooses, or {@code null} if the user cancels the dialog.
+     */
+    public static Color showDialog(Window owner, String title, Color originalColor, boolean includeOpacity, Locale locale, boolean horizontalLayout) {
         ColorPickerDialog dialog;
         ResourceBundle strings;
 
@@ -98,9 +121,9 @@ public class ColorPickerDialog extends JDialog {
         else strings = ResourceBundle.getBundle(LOCALIZATION_BUNDLE_PATH, locale);
 
         if (owner instanceof Frame || owner == null) {
-            dialog = new ColorPickerDialog((Frame) owner, originalColor, includeOpacity, locale);
+            dialog = new ColorPickerDialog((Frame) owner, originalColor, includeOpacity, locale, horizontalLayout);
         } else if (owner instanceof Dialog) {
-            dialog = new ColorPickerDialog((Dialog) owner, originalColor, includeOpacity, locale);
+            dialog = new ColorPickerDialog((Dialog) owner, originalColor, includeOpacity, locale, horizontalLayout);
         } else {
             throw new IllegalArgumentException("the owner (" + owner.getClass().getName() + ") must be a java.awt.Frame or a java.awt.Dialog");
         }
@@ -176,9 +199,9 @@ public class ColorPickerDialog extends JDialog {
         return showDialog(owner, null, originalColor, false, locale);
     }
 
-    private void initialize(Component owner, Color color, boolean includeOpacity, Locale locale) {
+    private void initialize(Component owner, Color color, boolean includeOpacity, Locale locale, boolean horizontalLayout) {
 
-        colorPicker = new ColorPicker(true, includeOpacity, locale);
+        colorPicker = new ColorPicker(true, includeOpacity, locale, horizontalLayout);
         setModal(true);
         setResizable(false);
         getContentPane().setLayout(new GridBagLayout());

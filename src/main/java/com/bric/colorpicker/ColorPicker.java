@@ -103,6 +103,11 @@ public class ColorPicker extends JPanel {
     private static final String MODE_CONTROLS_VISIBLE_PROPERTY = "mode controls visible";
 
     /**
+     * Edge length of the color wheel when the horizontal layout is used.
+     */
+    private static final int HORIZONTAL_LAYOUT_WHEEL_SIZE = 220;
+
+    /**
      * Path to the localization bundle
      */
     private static final String LOCALIZATION_BUNDLE_PATH = "com.bric.colorpicker.resources.ColorPicker";
@@ -171,6 +176,20 @@ public class ColorPicker extends JPanel {
      * @param locale              the current active local of the app
      */
     public ColorPicker(boolean showExpertControls, boolean includeOpacity, Locale locale) {
+        this(showExpertControls, includeOpacity, locale, false);
+    }
+
+    /**
+     * Create a new {@code ColorPicker}.
+     *
+     * @param showExpertControls the labels/spinners/buttons are optional.  This boolean will control whether they
+     *                           are shown or not.
+     * @param includeOpacity     whether the opacity controls will be shown
+     * @param locale             the current active local of the app
+     * @param horizontalLayout   if {@code true}, the expert controls (preview swatch, modes, hex field) are
+     *                           laid out horizontally below the color wheel instead of vertically to its right
+     */
+    public ColorPicker(boolean showExpertControls, boolean includeOpacity, Locale locale, boolean horizontalLayout) {
         super(new GridBagLayout());
 
         if(locale == null) strings = ResourceBundle.getBundle(LOCALIZATION_BUNDLE_PATH);
@@ -192,27 +211,63 @@ public class ColorPicker extends JPanel {
             hueOption = new HueOption(locale), saturationOption = new SaturationOption(locale), brightnessOption = new BrightnessOption(locale), redOption = new RedOption(locale), greenOption = new GreenOption(locale), blueOption = new BlueOption(locale)
         };
 
-        for (int optionIndex = 0; optionIndex < options.length; optionIndex++) {
-            if (optionIndex == 3 || optionIndex == 6) {
-                constraints.insets = new Insets(normalInsets.top + 10, normalInsets.left, normalInsets.bottom, normalInsets.right);
-            } else {
-                constraints.insets = normalInsets;
-            }
-            options[optionIndex].addTo(optionsPanel, constraints, buttonGroup);
-        }
-        constraints.insets = new Insets(normalInsets.top + 10, normalInsets.left, normalInsets.bottom, normalInsets.right);
-        constraints.anchor = GridBagConstraints.LINE_END;
-        constraints.fill = GridBagConstraints.NONE;
-        this.hexLabel =  new JLabel(strings.getObject("hexLabel").toString());
-        optionsPanel.add(hexLabel, constraints);
-
-        constraints.gridx++;
-        constraints.anchor = GridBagConstraints.LINE_START;
-        constraints.fill = GridBagConstraints.HORIZONTAL;
-        optionsPanel.add(hexField, constraints);
-
         alphaOption = new AlphaOption(locale);
-        alphaOption.addTo(optionsPanel, constraints);
+        this.hexLabel = new JLabel(strings.getObject("hexLabel").toString());
+
+        if (horizontalLayout) {
+            for (int optionIndex = 0; optionIndex < options.length; optionIndex++) {
+                JPanel cell = new JPanel(new GridBagLayout());
+                GridBagConstraints cellConstraints = new GridBagConstraints();
+                cellConstraints.insets = normalInsets;
+                options[optionIndex].addTo(cell, cellConstraints, buttonGroup);
+                GridBagConstraints c = new GridBagConstraints();
+                c.gridx = optionIndex % 3;
+                c.gridy = optionIndex / 3;
+                c.anchor = GridBagConstraints.LINE_START;
+                optionsPanel.add(cell, c);
+            }
+            JPanel hexCell = new JPanel(new GridBagLayout());
+            GridBagConstraints hexConstraints = new GridBagConstraints();
+            hexConstraints.insets = normalInsets;
+            hexConstraints.anchor = GridBagConstraints.LINE_END;
+            hexCell.add(hexLabel, hexConstraints);
+            hexConstraints.gridx++;
+            hexConstraints.anchor = GridBagConstraints.LINE_START;
+            hexConstraints.fill = GridBagConstraints.HORIZONTAL;
+            hexCell.add(hexField, hexConstraints);
+            GridBagConstraints c = new GridBagConstraints();
+            c.gridx = 0;
+            c.gridy = 2;
+            c.anchor = GridBagConstraints.LINE_START;
+            optionsPanel.add(hexCell, c);
+
+            JPanel alphaCell = new JPanel(new GridBagLayout());
+            GridBagConstraints alphaConstraints = new GridBagConstraints();
+            alphaConstraints.insets = normalInsets;
+            alphaOption.addTo(alphaCell, alphaConstraints);
+            c.gridx = 1;
+            optionsPanel.add(alphaCell, c);
+        } else {
+            for (int optionIndex = 0; optionIndex < options.length; optionIndex++) {
+                if (optionIndex == 3 || optionIndex == 6) {
+                    constraints.insets = new Insets(normalInsets.top + 10, normalInsets.left, normalInsets.bottom, normalInsets.right);
+                } else {
+                    constraints.insets = normalInsets;
+                }
+                options[optionIndex].addTo(optionsPanel, constraints, buttonGroup);
+            }
+            constraints.insets = new Insets(normalInsets.top + 10, normalInsets.left, normalInsets.bottom, normalInsets.right);
+            constraints.anchor = GridBagConstraints.LINE_END;
+            constraints.fill = GridBagConstraints.NONE;
+            optionsPanel.add(hexLabel, constraints);
+
+            constraints.gridx++;
+            constraints.anchor = GridBagConstraints.LINE_START;
+            constraints.fill = GridBagConstraints.HORIZONTAL;
+            optionsPanel.add(hexField, constraints);
+
+            alphaOption.addTo(optionsPanel, constraints);
+        }
 
         constraints.gridx = 0;
         constraints.gridy = 0;
@@ -232,16 +287,29 @@ public class ColorPicker extends JPanel {
         constraints.weightx = 0;
         add(slider, constraints);
 
-        constraints.gridx++;
-        constraints.fill = GridBagConstraints.VERTICAL;
-        constraints.gridheight = GridBagConstraints.REMAINDER;
-        constraints.anchor = GridBagConstraints.CENTER;
-        constraints.insets = new Insets(0, 0, 0, 0);
-        add(expertControls, constraints);
+        if (horizontalLayout) {
+            constraints.gridx = 0;
+            constraints.gridy = 1;
+            constraints.gridwidth = 3;
+            constraints.weightx = 1;
+            constraints.weighty = 0;
+            constraints.fill = GridBagConstraints.HORIZONTAL;
+            constraints.anchor = GridBagConstraints.CENTER;
+            constraints.insets = new Insets(0, 0, 0, 0);
+            add(expertControls, constraints);
+            constraints.gridwidth = 1;
+        } else {
+            constraints.gridx++;
+            constraints.fill = GridBagConstraints.VERTICAL;
+            constraints.gridheight = GridBagConstraints.REMAINDER;
+            constraints.anchor = GridBagConstraints.CENTER;
+            constraints.insets = new Insets(0, 0, 0, 0);
+            add(expertControls, constraints);
+        }
 
         constraints.gridx = 0;
         constraints.gridheight = 1;
-        constraints.gridy = 1;
+        constraints.gridy = horizontalLayout ? 2 : 1;
         constraints.weightx = 0;
         constraints.weighty = 0;
         constraints.insets = normalInsets;
@@ -267,7 +335,12 @@ public class ColorPicker extends JPanel {
         this.preview = new ColorSwatch(50, locale);
         expertControls.add(preview, constraints);
 
-        constraints.gridy++;
+        if (horizontalLayout) {
+            constraints.gridy = 0;
+            constraints.gridx = 1;
+        } else {
+            constraints.gridy++;
+        }
         constraints.weighty = 0;
         constraints.anchor = GridBagConstraints.CENTER;
         constraints.insets = new Insets(normalInsets.top, normalInsets.left, 0, normalInsets.right);
@@ -275,7 +348,7 @@ public class ColorPicker extends JPanel {
 
         initNames();
 
-        initializeColorPanel();
+        initializeColorPanel(horizontalLayout);
         initializeSlider();
         initializePreview();
         initializeHexField();
@@ -376,8 +449,8 @@ public class ColorPicker extends JPanel {
         colorModel.addColorListener(preview);
     }
 
-    private void initializeColorPanel() {
-        int height = expertControls.getPreferredSize().height;
+    private void initializeColorPanel(boolean horizontalLayout) {
+        int height = horizontalLayout ? HORIZONTAL_LAYOUT_WHEEL_SIZE : expertControls.getPreferredSize().height;
         colorPanel.setPreferredSize(new Dimension(height, height));
 
         colorModel.addColorListener(colorPanel);
