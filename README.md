@@ -39,6 +39,14 @@ colorPicker.addColorListener(colorModel -> System.out.println(colorModel.getColo
 
 This creates a color picker component with expert controls and opacity settings. If the user selects a color, the color listener will be notified.
 
+### Horizontal layout
+
+By default, the controls are shown to the right of the color wheel. Pass `true` as last argument to show them horizontally below the wheel:
+
+```java
+ColorPicker colorPicker = new ColorPicker(true, true, null, true);
+```
+
 ### :globe_with_meridians: Localization
 
 The color picker supports localization. You can set the locale by passing it to the constructor:
