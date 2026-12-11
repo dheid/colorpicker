@@ -45,6 +45,8 @@ By default, the controls are shown to the right of the color wheel. Pass `true` 
 
 ```java
 ColorPicker colorPicker = new ColorPicker(true, true, null, true);
+// or
+ColorPickerDialog.showDialog(null, null, Color.GREEN, true, null, true);
 ```
 
 ### :globe_with_meridians: Localization
