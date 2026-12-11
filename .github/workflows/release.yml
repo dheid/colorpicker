@@ -15,10 +15,10 @@ jobs:
           distribution: 'temurin'
           cache: maven
           server-id: ossrh
-          server-username: OSSRH_USERNAME
-          server-password: OSSRH_PASSWORD
+          server-username-env-var: OSSRH_USERNAME
+          server-password-env-var: OSSRH_PASSWORD
           gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
-          gpg-passphrase: GPG_PASSPHRASE
+          gpg-passphrase-env-var: GPG_PASSPHRASE
       - run: |
           git config user.email "mail@daniel-heid.de"
           git config user.name "Daniel Heid"
@@ -26,10 +26,8 @@ jobs:
       - id: version
         run: |
           VERSION=$( mvn -B help:evaluate -Dexpression=project.version -q -DforceStdout )
-          echo "::set-output name=version::${VERSION%-SNAPSHOT}"
-      - uses: GabrielBB/xvfb-action@v1
-        with:
-          run: mvn -B release:prepare release:perform
+          echo "version=${VERSION%-SNAPSHOT}" >> "$GITHUB_OUTPUT"
+      - run: xvfb-run --auto-servernum mvn -B release:prepare release:perform
         env:
           OSSRH_USERNAME: ${{ secrets.OSSRH_USERNAME }}
           OSSRH_PASSWORD: ${{ secrets.OSSRH_PASSWORD }}

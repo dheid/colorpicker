@@ -19,9 +19,7 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
           cache: maven
-      - uses: GabrielBB/xvfb-action@v1
-        with:
-          run: mvn -B verify
+      - run: xvfb-run --auto-servernum mvn -B verify
       - uses: madrapps/jacoco-report@v1.8
         with:
           paths: ${{ github.workspace }}/target/site/jacoco/jacoco.xml
