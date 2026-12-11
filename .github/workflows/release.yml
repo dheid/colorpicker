@@ -6,6 +6,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Deploy key may bypass the main branch ruleset, GITHUB_TOKEN may not
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
       - uses: actions/setup-java@v6
         with:
           java-version: '25'
@@ -19,6 +22,7 @@ jobs:
       - run: |
           git config user.email "mail@daniel-heid.de"
           git config user.name "Daniel Heid"
+          git config url."git@github.com:".pushInsteadOf "https://github.com/"
       - id: version
         run: |
           VERSION=$( mvn -B help:evaluate -Dexpression=project.version -q -DforceStdout )
