@@ -471,7 +471,7 @@ public class ColorPicker extends JPanel {
         modeModel.addListener(slider);
         slider.addChangeListener(e -> {
             if (!slider.getValueIsAdjusting()) {
-                if (colorModel.isChanging()) {
+                if (colorModel.isChanging() || slider.isUpdating()) {
                     return;
                 }
                 slider.aboutToChangeColor();

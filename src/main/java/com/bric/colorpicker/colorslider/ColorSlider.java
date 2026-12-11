@@ -17,6 +17,7 @@ public class ColorSlider extends JSlider implements ColorListener, ModeListener 
     private ColorPickerMode mode;
     private ColorModel colorModel;
     private final ColorListenerWrapper colorListenerWrapper;
+    private boolean updating;
 
     public ColorSlider() {
         super(SwingConstants.VERTICAL, 0, 100, 0);
@@ -32,6 +33,17 @@ public class ColorSlider extends JSlider implements ColorListener, ModeListener 
     }
 
     private void updateValue() {
+        boolean wasUpdating = updating;
+        updating = true;
+        try {
+            setValueFromModel();
+        } finally {
+            updating = wasUpdating;
+        }
+        repaint();
+    }
+
+    private void setValueFromModel() {
         switch (mode) {
             case HUE:
                 setValue((int) (colorModel.getHue() * mode.getMax()));
@@ -57,19 +69,30 @@ public class ColorSlider extends JSlider implements ColorListener, ModeListener 
             default:
                 throw new IllegalStateException(MessageFormat.format("Mode not supported: {0}", mode));
         }
-        repaint();
     }
 
     @Override
     public void modeChanged(ModeModel modeModel) {
         mode = modeModel.getMode();
-        setInverted(mode == HUE);
-        setMaximum(mode.getMax());
-
-        if (colorModel != null) {
-            aboutToChangeColor();
-            updateValue();
+        boolean wasUpdating = updating;
+        updating = true;
+        try {
+            setInverted(mode == HUE);
+            setMaximum(mode.getMax());
+            if (colorModel != null) {
+                updateValue();
+            }
+        } finally {
+            updating = wasUpdating;
         }
+    }
+
+    /**
+     * @return {@code true} while the slider adjusts its own value to the color or mode model,
+     * so that change listeners can ignore these programmatic changes
+     */
+    public boolean isUpdating() {
+        return updating;
     }
 
     public void aboutToChangeColor() {
